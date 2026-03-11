@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 MISI ATMOSFER - Game Edukasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .glass {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1.5rem;
+        }
+        .fade-in { animation: fadeIn 0.6s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        body { transition: background 1.5s ease; overflow-x: hidden; }
+        .choice-btn {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            text-align: left;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s;
+            margin-bottom: 0.5rem;
+        }
+        .choice-btn:hover { background: rgba(255, 255, 255, 0.4); transform: translateX(5px); }
+        .choice-btn:active { scale: 0.95; }
+    </style>
+</head>
+<body id="main-body" class="bg-blue-600 min-h-screen flex items-center justify-center text-white font-sans p-4">
+
+    <!-- 1. LOGIN SCREEN -->
+    <div id="login-screen" class="glass p-8 w-full max-w-md text-center shadow-2xl fade-in">
+        <h1 class="text-4xl font-black mb-2 tracking-tighter">🚀 MISI ATMOSFER</h1>
+        <p class="mb-8 text-blue-100 text-sm opacity-80">Pelajari langit dan jadilah juara!</p>
+        
+        <div class="space-y-4 text-left">
+            <label class="text-xs font-bold ml-1 uppercase opacity-70">Nama Lengkap</label>
+            <input type="text" id="p-name" placeholder="Masukkan Nama" 
+                class="w-full p-4 rounded-xl text-black outline-none focus:ring-4 focus:ring-yellow-400 transition-all border-none shadow-inner mb-4">
+            
+            <label class="text-xs font-bold ml-1 uppercase opacity-70">Kelas</label>
+            <input type="text" id="p-class" placeholder="Contoh: 7-A" 
+                class="w-full p-4 rounded-xl text-black outline-none focus:ring-4 focus:ring-yellow-400 transition-all border-none shadow-inner mb-6">
+            
+            <button onclick="initGame()" 
+                class="w-full bg-yellow-400 hover:bg-yellow-300 text-blue-900 font-black p-4 rounded-xl shadow-lg transform active:scale-95 transition-all text-lg">
+                MULAI PETUALANGAN
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. GAME SCREEN -->
+    <div id="game-screen" class="hidden glass p-8 w-full max-w-md text-center shadow-2xl fade-in">
+        <div id="char-icon" class="text-7xl mb-4 drop-shadow-lg">☁️</div>
+        <h2 id="layer-title" class="text-3xl font-bold text-yellow-300 mb-1">Troposfer</h2>
+        <p id="char-msg" class="text-sm italic mb-6 text-blue-50 opacity-90 leading-relaxed min-h-[3rem]">"Memuat..."</p>
+        
+        <div class="text-left bg-black bg-opacity-20 p-5 rounded-2xl border border-white border-opacity-10">
+            <p id="question" class="font-bold mb-4 text-white text-lg">Pertanyaan?</p>
+            <div id="options-list">
+                <!-- Tombol pilihan muncul di sini -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. FINISH SCREEN -->
+    <div id="finish-screen" class="hidden glass p-8 w-full max-w-md text-center shadow-2xl fade-in">
+        <div class="text-6xl mb-4">🏆</div>
+        <h2 class="text-3xl font-bold mb-2 text-yellow-300 uppercase">Misi Selesai!</h2>
+        <p class="text-sm mb-6 text-blue-100">Hebat! Data kamu telah tersimpan di sistem.</p>
+        
+        <div id="leaderboard-container" class="text-sm bg-black bg-opacity-30 p-5 rounded-2xl mb-8 border border-white border-opacity-10 min-h-[100px]">
+            <p class="animate-pulse">Mengirim skor & memuat papan peringkat...</p>
+        </div>
+        
+        <button onclick="location.reload()" 
+            class="w-full bg-white hover:bg-blue-100 text-blue-900 px-6 py-4 rounded-xl font-black shadow-lg transition-all">
+            MAIN LAGI
+        </button>
+    </div>
+
+    <script>
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbz6jabAjZ_lFiGzeADys5BiD7hvmJIt5vBDeLwdq4kLG_giW96_60fZsQqbBxsyN-OpmQ/exec';
+        
+        const atmosphereData = [
+            { name: "Troposfer", char: "☁️", msg: "Aku Troppy. Di sini tempat cuaca terjadi!", q: "Di mana awan berada?", options: ["Troposfer", "Mesosfer", "Eksosfer"], correct: 0, color: "linear-gradient(#87CEEB, #2196F3)" },
+            { name: "Stratosfer", char: "✈️", msg: "Aku Strato. Aku punya Ozon penjaga Bumi.", q: "Lapisan pelindung UV adalah?", options: ["Oksigen", "Ozon", "Nitrogen"], correct: 1, color: "linear-gradient(#1E88E5, #0D47A1)" },
+            { name: "Mesosfer", char: "☄️", msg: "Aku Meso. Aku membakar meteor yang nakal.", q: "Tugas Mesosfer adalah?", options: ["Satelit", "Membakar meteor", "Aurora"], correct: 1, color: "linear-gradient(#0D47A1, #311B92)" },
+            { name: "Termosfer", char: "🌌", msg: "Aku Termo. Di sini tempat Aurora menari.", q: "Cahaya indah di kutub disebut?", options: ["Aurora", "Kilat", "Pelangi"], correct: 0, color: "linear-gradient(#311B92, #000000)" }
+        ];
+
+        let level = 0;
+        let pName, pClass;
+
+        function speak(txt) {
+            window.speechSynthesis.cancel();
+            let m = new SpeechSynthesisUtterance(txt);
+            m.lang = 'id-ID';
+            window.speechSynthesis.speak(m);
+        }
+
+        function playJingle() {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            [523, 659, 783, 1046].forEach((f, i) => {
+                let o = ctx.createOscillator(), g = ctx.createGain();
+                o.connect(g); g.connect(ctx.destination);
+                o.frequency.value = f;
+                g.gain.setValueAtTime(0, ctx.currentTime + i*0.1);
+                g.gain.linearRampToValueAtTime(0.1, ctx.currentTime + i*0.1 + 0.05);
+                g.gain.linearRampToValueAtTime(0, ctx.currentTime + i*0.1 + 0.1);
+                o.start(ctx.currentTime + i*0.1); o.stop(ctx.currentTime + i*0.1 + 0.1);
+            });
+        }
+
+        function initGame() {
+            pName = document.getElementById('p-name').value;
+            pClass = document.getElementById('p-class').value;
+            if(!pName || !pClass) return alert("Silakan isi Nama dan Kelas!");
+            
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            loadLevel();
+        }
+
+        function loadLevel() {
+            let d = atmosphereData[level];
+            document.getElementById('main-body').style.background = d.color;
+            document.getElementById('layer-title').innerText = d.name;
+            document.getElementById('char-icon').innerText = d.char;
+            document.getElementById('char-msg').innerText = `"${d.msg}"`;
+            document.getElementById('question').innerText = d.q;
+
+            let list = document.getElementById('options-list');
+            list.innerHTML = "";
+            d.options.forEach((opt, i) => {
+                let b = document.createElement('button');
+                b.className = "choice-btn";
+                b.innerText = opt;
+                b.onclick = () => {
+                    if(i === d.correct) {
+                        playJingle(); 
+                        level++;
+                        level < atmosphereData.length ? loadLevel() : finishGame();
+                    } else { 
+                        speak("Jawaban salah, coba lagi!"); 
+                    }
+                };
+                list.appendChild(b);
+            });
+            speak(d.msg + ". Pertanyaannya: " + d.q);
+        }
+
+        function finishGame() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('finish-screen').classList.remove('hidden');
+            speak("Misi selesai! Kamu hebat.");
+
+            let params = new URLSearchParams({nama: pName, kelas: pClass});
+            fetch(scriptURL, { method: 'POST', body: params, mode: 'no-cors' })
+            .then(() => { setTimeout(fetchLeaderboard, 2000); });
+        }
+
+        function fetchLeaderboard() {
+            fetch(scriptURL)
+            .then(res => res.json())
+            .then(data => {
+                let container = document.getElementById('leaderboard-container');
+                container.innerHTML = "<h3 class='font-bold mb-3 text-yellow-300 border-b border-white border-opacity-20 pb-2'>Leaderboard (Top 5 Terbaru):</h3>";
+                data.slice(-5).reverse().forEach((p, i) => {
+                    container.innerHTML += `
+                        <div class="flex justify-between py-2 border-b border-white border-opacity-10 text-xs">
+                            <span>${i+1}. ${p.nama}</span>
+                            <span class="opacity-70">${p.kelas}</span>
+                        </div>`;
+                });
+            })
+            .catch(err => {
+                document.getElementById('leaderboard-container').innerHTML = "Papan skor siap di Google Sheets!";
+            });
+        }
+    </script>
+</body>
+</html>
